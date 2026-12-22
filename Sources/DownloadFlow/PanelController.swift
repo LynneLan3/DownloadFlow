@@ -638,7 +638,7 @@ final class PanelController: NSObject, NSDraggingSource {
         // Plain downloaded files are a single draggable card (no duplicated title row).
         if case .file = item.kind {
             let row = EntryRowView(ext: item.ext, displayName: item.name,
-                                   detailText: "\(DFTheme.sizeText(item.size)) · 拖到网页上传区即可",
+                                   detailText: "\(DFTheme.sizeText(item.size)) · " + L10n.t("拖到网页上传区即可", "drag into any web upload area"),
                                    entry: nil, fileURL: item.url, selectable: false, selected: false,
                                    trailingInset: 42)
             row.frame = NSRect(x: 0, y: 0, width: w, height: 62)
@@ -679,11 +679,14 @@ final class PanelController: NSObject, NSDraggingSource {
         let metaText: String
         switch item.kind {
         case .archive:
-            metaText = "ZIP · \(item.entries.count) 个文件 · \(DFTheme.sizeText(item.size))"
+            metaText = L10n.t("ZIP · \(item.entries.count) 个文件 · \(DFTheme.sizeText(item.size))",
+                              "ZIP · \(item.entries.count) files · \(DFTheme.sizeText(item.size))")
         case .file:
-            metaText = "\(DFTheme.shortExt(item.ext)) 文件 · \(DFTheme.sizeText(item.size)) · 可直接拖拽"
+            metaText = L10n.t("\(DFTheme.shortExt(item.ext)) 文件 · \(DFTheme.sizeText(item.size)) · 可直接拖拽",
+                              "\(DFTheme.shortExt(item.ext)) file · \(DFTheme.sizeText(item.size)) · ready to drag")
         case .failedArchive:
-            metaText = "ZIP · \(DFTheme.sizeText(item.size)) · 未能安全解析"
+            metaText = L10n.t("ZIP · \(DFTheme.sizeText(item.size)) · 未能安全解析",
+                              "ZIP · \(DFTheme.sizeText(item.size)) · could not be parsed safely")
         }
         let meta = DFTheme.makeLabel(metaText, font: .systemFont(ofSize: 11, weight: .regular),
                                      color: DFTheme.textSecondary, truncate: .byTruncatingTail)
@@ -729,7 +732,7 @@ final class PanelController: NSObject, NSDraggingSource {
             countLabel.frame = NSRect(x: 4, y: 9, width: w - 92, height: 16)
             footer.addSubview(countLabel)
             state.footerLabel = countLabel
-            let all = TextButton(title: "全选", font: .systemFont(ofSize: 11.5, weight: .semibold),
+            let all = TextButton(title: L10n.t("全选", "All"), font: .systemFont(ofSize: 11.5, weight: .semibold),
                                  color: DFTheme.accent)
             all.frame = NSRect(x: w - 80, y: 5, width: 36, height: 24)
             all.onClick = { [weak self] in
@@ -737,7 +740,7 @@ final class PanelController: NSObject, NSDraggingSource {
                 self?.refreshSelection(for: item)
             }
             footer.addSubview(all)
-            let clear = TextButton(title: "清空", font: .systemFont(ofSize: 11.5, weight: .semibold),
+            let clear = TextButton(title: L10n.t("清空", "Clear"), font: .systemFont(ofSize: 11.5, weight: .semibold),
                                    color: DFTheme.textSecondary)
             clear.frame = NSRect(x: w - 42, y: 5, width: 36, height: 24)
             clear.onClick = { [weak self] in
@@ -753,7 +756,8 @@ final class PanelController: NSObject, NSDraggingSource {
             break // handled by the single-card branch above
 
         case .failedArchive(let message):
-            let err = DFTheme.makeWrappingLabel("\(message)\n为安全起见未解析此压缩包，原始文件未被修改。",
+            let err = DFTheme.makeWrappingLabel(message + "\n" + L10n.t("为安全起见未解析此压缩包，原始文件未被修改。",
+                                                                      "The archive was not extracted for safety. Your original file is untouched."),
                                                 font: .systemFont(ofSize: 11.5, weight: .regular),
                                                 color: .dyn(0xB3261E, 0xFF8A7A))
             err.frame = NSRect(x: 4, y: y + 2, width: w - 8, height: 48)
@@ -775,9 +779,11 @@ final class PanelController: NSObject, NSDraggingSource {
         let n = item.selected.count
         let total = item.entries.count
         if n == 0 {
-            state.footerLabel?.stringValue = "勾选可多选后一次拖出（共 \(total) 个文件）"
+            state.footerLabel?.stringValue = L10n.t("勾选可多选后一次拖出（共 \(total) 个文件）",
+                                                    "Select files, then drag out together (\(total))")
         } else {
-            state.footerLabel?.stringValue = "已选 \(n) / \(total) 项 · 拖到网页上传区"
+            state.footerLabel?.stringValue = L10n.t("已选 \(n) / \(total) 项 · 拖到网页上传区",
+                                                    "\(n) of \(total) selected · drag to a web upload area")
         }
         EventLog.shared.log("selection_changed", ["archive": item.name, "selected": item.entries.filter { item.selected.contains($0.index) }.map { $0.path }])
     }
@@ -834,7 +840,7 @@ final class PanelController: NSObject, NSDraggingSource {
                 bytes.append(r.bytes)
             } catch {
                 EventLog.shared.log("zip_extract_failed", ["archive": item.name, "entry": e.path, "error": "\(error)"])
-                showTransientError(item: item, message: "解压失败：\(error)")
+                showTransientError(item: item, message: L10n.t("解压失败：\(error)", "Extraction failed: \(error)"))
                 return
             }
         }

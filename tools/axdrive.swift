@@ -45,7 +45,7 @@ func key(_ code: CGKeyCode, down: Bool, eventFlags: CGEventFlags) {
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-    fail("usage: axdrive <trusted|frontmost|pos|windows|move|click|drag|key|type> ...")
+    fail("usage: axdrive <trusted|frontmost|pos|windows|move|glide|click|drag|key|type> ...")
 }
 
 switch command {
@@ -102,6 +102,24 @@ case "move":
     guard args.count >= 3, let x = Double(args[1]), let y = Double(args[2]) else { fail("usage: axdrive move x y") }
     mouse(.mouseMoved, at: CGPoint(x: x, y: y))
     sleepMs(80)
+
+case "glide":
+    // Smooth single-process cursor glide: glide x y durationMs [hz]
+    guard args.count >= 4, let x = Double(args[1]), let y = Double(args[2]), let ms = Int(args[3]) else {
+        fail("usage: axdrive glide x y durationMs [hz]")
+    }
+    let hz = args.count >= 5 ? (Int(args[4]) ?? 60) : 60
+    let start = CGEvent(source: nil)?.location ?? .zero
+    let steps = max(2, ms * hz / 1000)
+    let stepMs = Double(ms) / Double(steps)
+    for i in 1...steps {
+        let t = Double(i) / Double(steps)
+        let e = t * t * (3 - 2 * t)
+        let p = CGPoint(x: start.x + (x - start.x) * e, y: start.y + (y - start.y) * e)
+        mouse(.mouseMoved, at: p)
+        Thread.sleep(forTimeInterval: stepMs / 1000.0)
+    }
+    mouse(.mouseMoved, at: CGPoint(x: x, y: y))
 
 case "click":
     guard args.count >= 3, let x = Double(args[1]), let y = Double(args[2]) else { fail("usage: axdrive click x y [count] [right]") }

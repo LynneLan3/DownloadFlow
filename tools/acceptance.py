@@ -301,10 +301,11 @@ class Acceptance:
         run(["open", "-n", str(ROOT / "tools" / "launchers" / "TestChrome.app")])
         wait_until(lambda: any("upload-target" in t["url"] for t in self.tabs()), timeout=25,
                    desc="test Chrome tab")
-        pid_out = shell('pgrep -f "Contents/MacOS/Google Chrome --user-data-dir=DownloadFlow/.chrome-profile"'
-                        .replace("DownloadFlow/", str(ROOT) + "/")).stdout.strip()
+        # The launcher passes extra flags (e.g. --lang=en-US) before --user-data-dir,
+        # so match the profile flag anywhere on the Chrome command line.
+        pid_out = shell(f'pgrep -f "Google Chrome.*--user-data-dir={ROOT}/.chrome-profile"').stdout.strip()
         if not pid_out:
-            pid_out = shell('pgrep -f "Google Chrome --user-data-dir=.*DownloadFlow/.chrome-profile"').stdout.strip()
+            pid_out = shell('pgrep -f "Google Chrome.*--user-data-dir=.*DownloadFlow/.chrome-profile"').stdout.strip()
         self.chrome_pid = int(pid_out.splitlines()[0])
         tab = [t for t in self.tabs() if "upload-target" in t["url"]][0]
         self.upload_tab_id = tab["id"]
@@ -408,11 +409,22 @@ class Acceptance:
         self.ax("drag", int(round(x1)), int(round(y1)), int(round(x2)), int(round(y2)), duration, hold)
 
     def trigger_download(self, filename):
-        start = len(self.events)
+        # Use a REAL mouse click on the page's Download button: CDP-only clicks are treated as
+        # automatic downloads, and Chrome silently blocks the 2nd+ download from the same site.
+        rect = self.cdp_eval(
+            "(()=>{const b=document.querySelector('[data-download=\"%s\"]');if(!b)return null;"
+            "let r=b.getBoundingClientRect();"
+            "if(r.top<0||r.bottom>innerHeight){b.scrollIntoView({block:'center'});r=b.getBoundingClientRect();}"
+            "return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2});})()" % filename,
+            match="upload-target")
+        if not rect:
+            raise RuntimeError(f"download button not found on page for {filename}")
+        pt = json.loads(rect) if isinstance(rect, str) else rect
+        page = self.page_state()
+        self.ensure_chrome_front()
         self.refresh_events()
         start = len(self.events)
-        self.cdp_eval(f"document.querySelector('[data-download=\"{filename}\"]').click(); true",
-                      match="upload-target")
+        self.click(int(page["screenX"] + pt["x"]), int(page["screenY"] + pt["y"]))
         ev_det = self.wait_event("download_detected", lambda e: e.get("name", "").endswith(filename), start=start)
         ev_proc = self.wait_event("download_processed", start=start)
         ev_shown = self.wait_event("panel_shown", start=start)

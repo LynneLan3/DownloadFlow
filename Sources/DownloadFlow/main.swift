@@ -74,6 +74,7 @@ struct LaunchConfig {
     var watchDir: String?
     var cacheDir: String?
     var stabilityMs: Int?
+    var lang: String?
 
     static func parse(_ args: [String]) -> LaunchConfig {
         var c = LaunchConfig()
@@ -90,6 +91,7 @@ struct LaunchConfig {
             case "--watch-dir": c.watchDir = value()
             case "--cache-dir": c.cacheDir = value()
             case "--stability-ms": c.stabilityMs = value().flatMap { Int($0) }
+            case "--lang": c.lang = value()
             default: break
             }
             i += 1

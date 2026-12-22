@@ -38,6 +38,24 @@ open build/DownloadFlow.app
 - 鼠标事件只在面板内生效（`acceptsFirstMouse`），不会把前台 App 切走。
 - 面板只显示最近下载的若干项（当前上限 8），不会无限增长。
 - 菜单栏有常驻图标：可「在 Finder 中打开监听目录」或「退出 DownloadFlow」。
+- 界面中/英双语：默认跟随系统语言，也可用 `--lang en|zh` 或环境变量 `DOWNLOADFLOW_LANG=en` 强制指定。
+
+## 30 秒演示视频
+
+[![DownloadFlow 30 秒演示视频封面](docs/demo-poster.jpg)](https://github.com/LynneLan3/DownloadFlow/releases/download/v0.1.0/DownloadFlow-demo-30s.mp4)
+
+30 秒、1920×1080、30fps、全英文文字的产品短片（[Releases v0.1.0](https://github.com/LynneLan3/DownloadFlow/releases/tag/v0.1.0) 附件 `DownloadFlow-demo-30s.mp4`，15 MB；源文件生成在 `recordings/`，不随仓库提交）：
+
+| 时间 | 场景 | 内容 |
+| --- | --- | --- |
+| 0–6s | The Problem | `Download. Unzip. Find. Upload. Repeat.` 旧流程的每一步 |
+| 6–11s | Introducing DownloadFlow | 全屏 Chrome 里 ZIP 下载完成，浮窗自动出现在右上角 |
+| 11–22s | The Magic | 展开 ZIP 文件列表 → 勾选两个 CSV → 直接拖入网页 → `Received 2 files`，全程不离开全屏 |
+| 22–26s | Built for Simplicity | 菜单栏常驻图标 + 桌面浮窗；`Native macOS • Swift + AppKit • 100% Local • Open Source` |
+| 26–30s | Closing | `Download to Upload. Without the Detour.` + GitHub 地址 |
+
+片中浮窗、拖拽、上传与 SHA-256 结果来自本应用在本地验收页上的真实录屏（配乐与 UI 音效为合成）；为做到全英文画面，
+Scene 1 的 Finder / 归档工具步骤与 Scene 4 的桌面、菜单为动态图形演绎，菜单文案取自应用内真实英文文案。
 
 ## 验证与验收
 
@@ -75,7 +93,8 @@ python3 tools/test_server.py &                   # 本地验收页（127.0.0.1:8
 python3 tools/acceptance.py --video-seconds 95
 ```
 
-最近一次运行：`2026-12-22T19:53:02`，**37/37 通过**，`drag_mode = real`。
+最近一次运行：`2026-12-23T00:09:32`，**37/37 通过**，`drag_mode = real`。页面上的 Download 按钮同样用真实鼠标点击触发
+（纯脚本点击会被 Chrome 视为「自动下载」并拦截同站第 2 个下载）；宿主界面为简体中文，测试 Chrome 使用英文界面（`--lang=en-US`）。
 
 产物：
 
@@ -117,6 +136,7 @@ python3 tools/acceptance.py --video-seconds 95
 ```
 Sources/DownloadFlow/
   main.swift            入口、--selftest、--version、启动参数
+  L10n.swift            中/英界面文案（--lang en|zh 或 DOWNLOADFLOW_LANG，默认跟随系统）
   AppDelegate.swift     菜单栏 App 生命周期、接线
   DownloadsWatcher.swift 目录监听（FSEvents 派发的 DispatchSource）+ 落盘稳定去抖
   ZipArchive.swift      ZIP 中央目录解析、安全校验、按需解压（zlib）
@@ -134,6 +154,7 @@ tools/
   acceptance.py         端到端验收脚本
 fixtures/               测试样本（由 tools/make_fixtures.py 生成，已随仓库提供）
 docs/screenshots/       README 引用的验收截图（全屏浮窗、全选 5 项、关闭卡片后）
+docs/demo-poster.jpg   30 秒演示视频封面（视频本体见 GitHub Releases）
 tools/launchers/        验收用启动器（TestChrome.app / TestDF.app，内部按自身位置解析仓库根目录）
 artifacts/              验收结果（报告、截图、录屏、日志；运行后生成，不提交）
 build/DownloadFlow.app  可直接运行的产物（构建后生成，不提交）
@@ -145,6 +166,8 @@ build/DownloadFlow.app  可直接运行的产物（构建后生成，不提交�
 ## 调试与配置
 
 - 事件日志默认写到 `~/Library/Logs/DownloadFlow/events.jsonl`。
+- 界面语言默认跟随系统（简体中文系统显示中文，其余显示英文）；可用启动参数 `--lang en` / `--lang zh` 或
+  环境变量 `DOWNLOADFLOW_LANG=en` 强制指定。浮窗与菜单栏菜单文案均会切换，验收脚本对两种界面均适用。
 - 环境变量 `DOWNLOADFLOW_LOG`、`DOWNLOADFLOW_DOWNLOAD_DIR`、`DOWNLOADFLOW_CACHE_DIR` 可覆盖日志路径、
   监听目录和解压缓存目录（验收脚本即用临时目录，避免污染真实下载）。
 - 解压缓存位于 `~/Library/Caches/DownloadFlow/extracted/`（按下载项分目录，超过 24 小时的旧目录自动清理）。
@@ -167,9 +190,14 @@ never modified.
 open build/DownloadFlow.app
 ```
 
+The UI ships in Simplified Chinese and English (follows the system language; force it with `--lang en|zh` or
+`DOWNLOADFLOW_LANG=en`), the original app copy stays Chinese.
+
 An automated acceptance harness (`tools/acceptance.py`) drives a real Chrome in native fullscreen with real
 mouse events (via `tools/axdrive`) and verifies SHA-256 equality of the uploaded bytes: **37/37 checks pass**.
 Run it to regenerate `artifacts/acceptance/report.json`, screenshots and the screen recording.
+
+A 30-second, 1080p English demo video is attached to the [v0.1.0 release](https://github.com/LynneLan3/DownloadFlow/releases/tag/v0.1.0).
 
 ## License
 

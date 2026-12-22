@@ -70,17 +70,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } else {
                 button.title = "DF"
             }
-            button.toolTip = "DownloadFlow · 监听下载目录"
+            button.toolTip = L10n.t("DownloadFlow · 监听下载目录", "DownloadFlow · Watching your Downloads folder")
         }
         let menu = NSMenu()
-        let info = NSMenuItem(title: "DownloadFlow 0.1.0 · 正在监听下载目录", action: nil, keyEquivalent: "")
+        let info = NSMenuItem(title: L10n.t("DownloadFlow 0.1.0 · 正在监听下载目录", "DownloadFlow 0.1.0 · Watching Downloads"), action: nil, keyEquivalent: "")
         info.isEnabled = false
         menu.addItem(info)
-        let openItem = NSMenuItem(title: "在 Finder 中打开监听目录", action: #selector(openWatchFolder), keyEquivalent: "")
+        let openItem = NSMenuItem(title: L10n.t("在 Finder 中打开监听目录", "Reveal watched folder in Finder"), action: #selector(openWatchFolder), keyEquivalent: "")
         openItem.target = self
         menu.addItem(openItem)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "退出 DownloadFlow", action: #selector(quitApp), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L10n.t("退出 DownloadFlow", "Quit DownloadFlow"), action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         item.menu = menu

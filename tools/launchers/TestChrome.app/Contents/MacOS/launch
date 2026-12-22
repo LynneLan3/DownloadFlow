@@ -3,10 +3,12 @@
 # Paths are resolved relative to this bundle so the repo stays portable.
 ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 CHROME="${CHROME_BIN:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-exec "$CHROME" \
+exec env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 "$CHROME" \
+  --lang=en-US \
   --user-data-dir="$ROOT/.chrome-profile" \
   --remote-debugging-port=9222 \
   --no-first-run --no-default-browser-check \
+  --disable-translate --disable-features=Translate,TranslateUI \
   --disable-session-crashed-bubble \
   --window-size=1440,860 --window-position=0,25 \
   "${DF_CHROME_URL:-http://127.0.0.1:8765/upload-target.html?batch=stage1}" \
