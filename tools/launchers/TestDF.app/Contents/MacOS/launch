@@ -1,0 +1,11 @@
+#!/bin/sh
+# Launches the built DownloadFlow binary with the test environment from
+# artifacts/launcher.env (written by tools/acceptance.py).
+ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
+CONF="$ROOT/artifacts/launcher.env"
+if [ -f "$CONF" ]; then
+  set -a
+  . "$CONF"
+  set +a
+fi
+exec "$ROOT/build/DownloadFlow.app/Contents/MacOS/DownloadFlow"

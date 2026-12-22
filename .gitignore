@@ -1,0 +1,11 @@
+# local build / runtime artifacts (regenerate with the scripts in tools/ and scripts/)
+.chrome-profile/
+build/
+artifacts/
+recordings/
+*.pid
+*.png.tmp
+
+# locally compiled test helpers (see README: swiftc -O tools/axdrive.swift -o tools/axdrive)
+tools/axdrive
+tools/cdp
