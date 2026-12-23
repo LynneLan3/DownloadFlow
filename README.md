@@ -1,5 +1,7 @@
 # DownloadFlow — MVP 技术验证（macOS 原生）
 
+<img src="docs/logo.png" width="104" align="right" alt="DownloadFlow 图标">
+
 ![DownloadFlow 浮窗悬浮在 Chrome 全屏页面之上](docs/screenshots/01-panel-over-fullscreen.png)
 
 一个常驻菜单栏的 macOS 小工具：监听下载目录，在文件下载完成的瞬间，在当前屏幕右上角弹出一个
@@ -12,6 +14,27 @@
 - 开源协议：MIT
 
 ## 快速开始
+
+### 安装包（DMG）
+
+```bash
+./scripts/package_dmg.sh          # 编译并打包 → dist/DownloadFlow-0.1.0.dmg
+open dist/DownloadFlow-0.1.0.dmg  # 把 DownloadFlow.app 拖进 Applications
+```
+
+DMG 带图标位置、自定义窗口背景和卷图标（由 `dmgbuild` 生成，首次运行会自动装到
+`artifacts/dmgvenv`，不污染系统 Python；网络不可用时退回普通 `hdiutil` 镜像）。
+包内是 ad-hoc 签名、未 notarize：本机打出的包没有隔离属性，双击即可运行；拷到别的 Mac 若被
+Gatekeeper 拦下，右键 → 打开 一次即可。
+
+![DownloadFlow 图标与文字标志](docs/logo-wordmark-light.png)
+
+图标与品牌素材：`docs/logo.png`（1024 应用图标）、`docs/logo-wordmark-light.png` /
+`docs/logo-wordmark-dark.png`（浅色 / 深色背景横版）；应用图标本体是 `Resources/AppIcon.icns`，
+由 `tools/make_icon.swift` 绘制，横版由 `tools/make_wordmark.py` 合成，DMG 背景由
+`tools/make_dmg_bg.py` 绘制。
+
+### 从源码编译
 
 ```bash
 # 1. 编译（产物 build/DownloadFlow.app，ad-hoc 签名）
@@ -143,8 +166,12 @@ Sources/DownloadFlow/
   Models.swift          DownloadedItem / ZipEntry 等模型
   PanelController.swift 非激活 NSPanel、面板布局与卡片视图、拖拽源（NSDraggingSource）
   EventLog.swift        JSONL 结构化事件日志（供验收取证）
-Resources/Info.plist    LSUIElement=true 等
+Resources/Info.plist    LSUIElement=true、CFBundleIconFile=AppIcon 等
+Resources/AppIcon.icns  应用图标（由 tools/make_icon.swift → AppIcon.png → iconutil 生成）
+Resources/dmg-background*.png  DMG 窗口背景（640x420 @1x / @2x）
 scripts/build_app.sh    编译 + 打包 + ad-hoc 签名
+scripts/package_dmg.sh  编译并产出 dist/DownloadFlow-<version>.dmg
+scripts/dmg_settings.py DMG 布局（背景、图标位置、卷图标；dmgbuild 设置）
 browser-test/upload-target.html  本地验收页（拖放上传 + 哈希展示）
 tools/
   test_server.py        验收页服务（POST 存盘、SHA-256、/api/state）
@@ -152,9 +179,14 @@ tools/
   axdrive.swift         真实鼠标移动/点击/拖拽、窗口列表、前台 App 查询
   cdp.swift             测试用 CDP 客户端（导航、全屏、标签页、窗口状态）
   acceptance.py         端到端验收脚本
+  make_icon.swift       应用图标（CoreGraphics 绘制 1024 母版）
+  make_wordmark.py      横版 logo（浅色 / 深色）
+  make_dmg_bg.py        DMG 窗口背景
 fixtures/               测试样本（由 tools/make_fixtures.py 生成，已随仓库提供）
 docs/screenshots/       README 引用的验收截图（全屏浮窗、全选 5 项、关闭卡片后）
 docs/demo-poster.jpg   30 秒演示视频封面（视频本体见 GitHub Releases）
+docs/logo*.png         logo（1024 图标 + 浅色/深色横版）
+dist/                  打包产物（DownloadFlow-0.1.0.dmg；不提交）
 tools/launchers/        验收用启动器（TestChrome.app / TestDF.app，内部按自身位置解析仓库根目录）
 artifacts/              验收结果（报告、截图、录屏、日志；运行后生成，不提交）
 build/DownloadFlow.app  可直接运行的产物（构建后生成，不提交）
@@ -188,6 +220,8 @@ never modified.
 ```bash
 ./scripts/build_app.sh          # needs Xcode Command Line Tools, Apple Silicon, macOS 13+
 open build/DownloadFlow.app
+
+./scripts/package_dmg.sh        # build + styled DMG → dist/DownloadFlow-0.1.0.dmg
 ```
 
 The UI ships in Simplified Chinese and English (follows the system language; force it with `--lang en|zh` or
@@ -198,6 +232,8 @@ mouse events (via `tools/axdrive`) and verifies SHA-256 equality of the uploaded
 Run it to regenerate `artifacts/acceptance/report.json`, screenshots and the screen recording.
 
 A 30-second, 1080p English demo video is attached to the [v0.1.0 release](https://github.com/LynneLan3/DownloadFlow/releases/tag/v0.1.0).
+The app icon is drawn by `tools/make_icon.swift` (CoreGraphics); `scripts/package_dmg.sh` builds a styled
+drag-to-install DMG (ad-hoc signed, not notarized).
 
 ## License
 

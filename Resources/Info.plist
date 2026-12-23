@@ -5,6 +5,8 @@
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
   <key>CFBundleExecutable</key><string>DownloadFlow</string>
   <key>CFBundleIdentifier</key><string>com.downloadflow.app</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>DownloadFlow</string>
   <key>CFBundleDisplayName</key><string>DownloadFlow</string>

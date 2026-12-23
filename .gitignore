@@ -2,6 +2,7 @@
 .chrome-profile/
 build/
 artifacts/
+dist/
 recordings/
 *.pid
 *.png.tmp
