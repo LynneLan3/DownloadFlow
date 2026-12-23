@@ -416,8 +416,10 @@ final class FloatingPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
-        level = .statusBar
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        // Must sit above full-screen content from other apps (statusBar/floating sit below it on macOS 26),
+        // and declare canJoinAllApplications so the panel can join OTHER apps' full-screen Spaces.
+        level = .screenSaver
+        collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         isMovable = false
         isMovableByWindowBackground = false
         animationBehavior = .none
@@ -492,6 +494,15 @@ final class PanelController: NSObject, NSDraggingSource {
         cleanupOldCache()
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activeSpaceChanged),
+                                                          name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+    }
+
+    /// Re-assert the panel on the newly active Space (including another app's full-screen Space)
+    /// without activating the app or stealing focus. Only when items are still open.
+    @objc private func activeSpaceChanged() {
+        guard !items.isEmpty, panel.isVisible else { return }
+        panel.orderFrontRegardless()
     }
 
     // MARK: Cache
