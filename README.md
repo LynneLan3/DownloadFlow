@@ -18,8 +18,8 @@
 ### 安装包（DMG）
 
 ```bash
-./scripts/package_dmg.sh          # 编译并打包 → dist/DownloadFlow-0.1.0.dmg
-open dist/DownloadFlow-0.1.0.dmg  # 把 DownloadFlow.app 拖进 Applications
+./scripts/package_dmg.sh          # 编译并打包 → dist/DownloadFlow-0.1.1.dmg
+open dist/DownloadFlow-0.1.1.dmg  # 把 DownloadFlow.app 拖进 Applications
 ```
 
 DMG 带图标位置、自定义窗口背景和卷图标（由 `dmgbuild` 生成，首次运行会自动装到
@@ -186,7 +186,7 @@ fixtures/               测试样本（由 tools/make_fixtures.py 生成，已�
 docs/screenshots/       README 引用的验收截图（全屏浮窗、全选 5 项、关闭卡片后）
 docs/demo-poster.jpg   30 秒演示视频封面（视频本体见 GitHub Releases）
 docs/logo*.png         logo（1024 图标 + 浅色/深色横版）
-dist/                  打包产物（DownloadFlow-0.1.0.dmg；不提交）
+dist/                  打包产物（DownloadFlow-0.1.1.dmg；不提交）
 tools/launchers/        验收用启动器（TestChrome.app / TestDF.app，内部按自身位置解析仓库根目录）
 artifacts/              验收结果（报告、截图、录屏、日志；运行后生成，不提交）
 build/DownloadFlow.app  可直接运行的产物（构建后生成，不提交）
@@ -221,7 +221,7 @@ never modified.
 ./scripts/build_app.sh          # needs Xcode Command Line Tools, Apple Silicon, macOS 13+
 open build/DownloadFlow.app
 
-./scripts/package_dmg.sh        # build + styled DMG → dist/DownloadFlow-0.1.0.dmg
+./scripts/package_dmg.sh        # build + styled DMG → dist/DownloadFlow-0.1.1.dmg
 ```
 
 The UI ships in Simplified Chinese and English (follows the system language; force it with `--lang en|zh` or
